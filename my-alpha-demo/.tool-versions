@@ -1,0 +1,6 @@
+# Change entry in eas.json too
+nodejs 24.15.0
+java zulu-17.54.21
+awscli 2.21.3
+shellcheck 0.10.0
+shfmt 3.10.0
