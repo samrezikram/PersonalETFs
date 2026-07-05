@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "my-alpha-demo",
-    "slug": "my-alpha-demo",
+    "name": "PersonalETF",
+    "slug": "personal-etf",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

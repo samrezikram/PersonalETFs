@@ -4,12 +4,13 @@ import { API_URL, WS_URL } from '../config'
 export const SettingsScreen = () => {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Local Demo Settings</Text>
+      <Text style={styles.title}>PersonalETF Local Settings</Text>
       <Text style={styles.label}>REST endpoint</Text>
       <Text style={styles.value}>{API_URL}</Text>
       <Text style={styles.label}>WebSocket endpoint</Text>
       <Text style={styles.value}>{WS_URL}</Text>
       <Text style={styles.note}>
+        {/* Day 1 networking model: physical devices cannot use the Mac's localhost directly. */}
         For Expo Go on a physical device, start Expo with EXPO_PUBLIC_PRICE_SERVER_HOST set to your
         machine's LAN IP address.
       </Text>

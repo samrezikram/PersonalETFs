@@ -16,9 +16,22 @@ const formatPrice = (price: number) =>
 
 export const HomeScreen = ({ navigation }: Props) => {
   useEffect(() => {
+    /**
+     * Day 3 app start model:
+     *
+     * The screen kicks off the service, but it does not own socket details. After
+     * initialization, Home only observes derived streams. This is the important
+     * separation to recognize in alpha mobile: screens render, services stream.
+     */
     initializePriceStreams()
   }, [])
 
+  /**
+   * Day 3 React bridge:
+   *
+   * These hooks convert Observables into React state snapshots. Home does not
+   * call WebSocket, JSON.parse, or REST directly; it consumes app-ready state.
+   */
   const prices = useObservable(homePrices$, [])
   const connectionState = useObservable(connectionState$, 'closed')
 
@@ -33,6 +46,12 @@ export const HomeScreen = ({ navigation }: Props) => {
         keyExtractor={item => item.symbol}
         ListEmptyComponent={<Text style={styles.empty}>Waiting for price snapshot...</Text>}
         renderItem={({ item }) => (
+          /**
+           * Day 5 navigation model:
+           *
+           * Passing only the symbol keeps Detail decoupled from Home's list state.
+           * Detail can build its own symbol-specific stream from the shared service.
+           */
           <TouchableOpacity
             style={styles.row}
             onPress={() => navigation.navigate('Detail', { symbol: item.symbol })}

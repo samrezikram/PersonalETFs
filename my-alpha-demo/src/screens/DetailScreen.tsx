@@ -9,6 +9,13 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Detail'>
 
 export const DetailScreen = ({ route }: Props) => {
   const { symbol } = route.params
+  /**
+   * Day 4 parameterized stream model:
+   *
+   * Detail does not receive a copied price object from Home. It receives the
+   * symbol and asks the service for streams scoped to that symbol. This is close
+   * to alpha's `state((symbol) => streamForSymbol)` pattern.
+   */
   const currentPrice$ = useMemo(() => symbolPrice$(symbol), [symbol])
   const history$ = useMemo(() => priceHistory$(symbol), [symbol])
   const currentPrice = useObservable(currentPrice$, null)
@@ -22,6 +29,7 @@ export const DetailScreen = ({ route }: Props) => {
       </View>
 
       <Text style={styles.sectionTitle}>Rolling History</Text>
+      {/* Day 5 UI model: history is already accumulated by scan, so the component only renders rows. */}
       <FlatList
         data={history}
         keyExtractor={item => `${item.symbol}-${item.ts}`}

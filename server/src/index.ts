@@ -18,6 +18,20 @@ type PriceMessage =
 const PORT = Number(process.env.PORT ?? 8080)
 const SYMBOLS: SymbolCode[] = ['BTCUSD', 'ETHUSD', 'SOLUSD', 'AAPL', 'TSLA']
 
+/**
+ * Day 1 mental model: the server is intentionally boring.
+ *
+ * The mobile learning target is RxJS/WebSocket architecture, so this backend only
+ * plays the role of "market data source." Keeping state in memory makes the data
+ * flow visible:
+ *
+ * 1. REST snapshot answers "what is true right now?"
+ * 2. WebSocket messages answer "what changed after I connected?"
+ * 3. POST /price gives us a manual testing lever from the portal.
+ *
+ * Alpha mobile has real authenticated gateway services. This demo keeps only the
+ * shape of that system: snapshot + live deltas + explicit message contracts.
+ */
 const prices = new Map<SymbolCode, PriceState>(
   [
     ['BTCUSD', 63500],
@@ -40,12 +54,26 @@ const wss = new WebSocketServer({ server })
 
 const getSnapshot = (): PriceState[] => Array.from(prices.values())
 
+/**
+ * Day 1 WebSocket baseline:
+ *
+ * A WebSocket server does not "return" data like REST. It pushes messages to any
+ * connected client whose socket is open. This helper keeps that rule in one
+ * place, so every broadcast path has the same readyState guard.
+ */
 const send = (client: WebSocket, message: PriceMessage) => {
   if (client.readyState === WebSocket.OPEN) {
     client.send(JSON.stringify(message))
   }
 }
 
+/**
+ * Day 1 broadcast idea:
+ *
+ * This is the simplest possible fan-out model: one state change becomes one JSON
+ * message sent to all connected consumers. Later, the mobile app treats these
+ * messages as a stream and starts composing/filtering them with RxJS.
+ */
 const broadcast = (message: PriceMessage) => {
   wss.clients.forEach(client => send(client, message))
 }
@@ -71,6 +99,14 @@ app.get('/prices', (_req, res) => {
   res.json({ prices: getSnapshot(), ts: Date.now() })
 })
 
+/**
+ * Day 1 REST control path:
+ *
+ * The portal uses this endpoint to create a known event on demand. That matters
+ * for learning because random ticks are hard to reason about; a manual POST lets
+ * you say "I changed AAPL" and then watch the exact update arrive in WebSocket,
+ * RxJS services, and React screens.
+ */
 app.post('/price', (req, res) => {
   const { symbol, price, delta } = req.body as {
     symbol?: SymbolCode
@@ -100,10 +136,25 @@ app.post('/price', (req, res) => {
 })
 
 wss.on('connection', client => {
+  /**
+   * Day 1 cold-start rule:
+   *
+   * Always send the current snapshot first. If a mobile app only listened for
+   * future deltas, it would render empty state until each symbol happened to
+   * tick. Production systems often do this as REST snapshot + socket deltas; this
+   * server also sends the snapshot on socket connect to make the flow obvious.
+   */
   send(client, { type: 'snapshot', prices: getSnapshot(), ts: Date.now() })
 })
 
 setInterval(() => {
+  /**
+   * Day 1 fake market:
+   *
+   * This interval exists only to keep the stream alive without manual portal
+   * input. The exact pricing math is unimportant; what matters is that mobile
+   * receives frequent, small, timestamped events.
+   */
   const symbol = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]
   const current = prices.get(symbol)
 

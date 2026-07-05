@@ -7,6 +7,14 @@ import { RootStackParamList } from './types'
 
 const Stack = createNativeStackNavigator<RootStackParamList>()
 
+/**
+ * Day 1 navigation baseline:
+ *
+ * Three screens are enough for learning architecture:
+ * - Home proves a shared stream can render a list.
+ * - Detail proves a screen can derive a symbol-specific stream.
+ * - Settings makes local endpoint assumptions visible while testing on devices.
+ */
 export const AppNavigator = () => {
   return (
     <NavigationContainer>

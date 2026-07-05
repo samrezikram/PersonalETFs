@@ -4,6 +4,14 @@ const API_URL = 'http://localhost:8080'
 const WS_URL = 'ws://localhost:8080'
 const symbols: SymbolCode[] = ['BTCUSD', 'ETHUSD', 'SOLUSD', 'AAPL', 'TSLA']
 
+/**
+ * Day 1 mental model: the portal is not the product.
+ *
+ * It is a small control surface that lets us create known price events while
+ * learning the mobile app. Keeping this separate from React Native prevents a
+ * common learning trap: building admin tooling inside the app and confusing
+ * "producer of data" with "consumer of data."
+ */
 const app = document.querySelector<HTMLDivElement>('#app')
 
 if (!app) {
@@ -12,7 +20,7 @@ if (!app) {
 
 app.innerHTML = `
   <section class="shell">
-    <h1>Price Control Portal</h1>
+    <h1>PersonalETF Price Portal</h1>
     <form id="price-form">
       <label>
         Symbol
@@ -56,6 +64,14 @@ const log = (message: unknown) => {
   logEl.textContent = `${new Date().toLocaleTimeString()} ${JSON.stringify(message)}\n${logEl.textContent}`
 }
 
+/**
+ * Day 1 REST producer:
+ *
+ * This function does not touch WebSocket directly. It sends a normal HTTP
+ * request to the server, and the server decides to update memory and broadcast.
+ * That separation mirrors real systems: commands often go over REST, while
+ * changing state is observed over a stream.
+ */
 const postPrice = async (body: { symbol: SymbolCode; price?: number; delta?: number }) => {
   const response = await fetch(`${API_URL}/price`, {
     method: 'POST',
@@ -84,11 +100,25 @@ document.querySelector<HTMLFormElement>('#price-form')?.addEventListener('submit
 document.querySelector<HTMLButtonElement>('#burst')?.addEventListener('click', () => {
   const symbol = document.querySelector<HTMLSelectElement>('#symbol')?.value as SymbolCode
 
+  /**
+   * Day 4 preview:
+   *
+   * Burst creates several updates close together. Later, mobile operators like
+   * auditTime/throttleTime make the difference between "process every tick" and
+   * "render at a controlled UI rate" visible.
+   */
   for (let i = 0; i < 5; i += 1) {
     setTimeout(() => void postPrice({ symbol, delta: 0.25 }), i * 60)
   }
 })
 
+/**
+ * Day 1 raw WebSocket consumer:
+ *
+ * The portal deliberately uses native browser WebSocket callbacks. Compare this
+ * with the mobile RxJS service: both receive the same messages, but RxJS gives
+ * us composable streams instead of isolated onmessage handlers.
+ */
 const ws = new WebSocket(WS_URL)
 ws.onmessage = event => log(JSON.parse(event.data as string))
 ws.onopen = () => log({ type: 'portal-ws-open' })
