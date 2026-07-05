@@ -39,19 +39,31 @@ app.innerHTML = `
       <button type="submit">Send Update</button>
       <button id="burst" type="button">Burst +5</button>
     </form>
-    <pre id="log"></pre>
+    <section class="log-panel" aria-label="WebSocket log">
+      <div class="log-toolbar">
+        <h2>Live log</h2>
+        <button id="clear-log" class="secondary" type="button">Clear</button>
+      </div>
+      <pre id="log"></pre>
+    </section>
   </section>
 `
 
 const style = document.createElement('style')
 style.textContent = `
+  * { box-sizing: border-box; }
   body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #f6f7f9; color: #17202a; }
-  .shell { max-width: 760px; margin: 32px auto; padding: 24px; }
+  .shell { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100vh; max-width: 760px; margin: 0 auto; padding: 24px; }
+  h1 { margin: 0 0 24px; }
   form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
   label { display: grid; gap: 6px; font-weight: 600; }
   input, select, button { min-height: 40px; border: 1px solid #c8d0da; border-radius: 6px; padding: 0 10px; font: inherit; }
   button { background: #1769e0; color: white; border: 0; font-weight: 700; cursor: pointer; }
-  pre { min-height: 280px; margin-top: 24px; padding: 16px; background: #101820; color: #d7e9ff; border-radius: 8px; overflow: auto; }
+  button.secondary { background: #e7edf5; color: #17202a; }
+  .log-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; margin-top: 24px; }
+  .log-toolbar { align-items: center; display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .log-toolbar h2 { font-size: 16px; margin: 0; }
+  pre { min-height: 0; margin: 0; padding: 16px; background: #101820; color: #d7e9ff; border-radius: 8px; overflow: auto; white-space: pre-wrap; }
 `
 document.head.append(style)
 
@@ -63,6 +75,13 @@ const log = (message: unknown) => {
 
   logEl.textContent = `${new Date().toLocaleTimeString()} ${JSON.stringify(message)}\n${logEl.textContent}`
 }
+
+document.querySelector<HTMLButtonElement>('#clear-log')?.addEventListener('click', () => {
+  const logEl = document.querySelector<HTMLPreElement>('#log')
+  if (logEl) {
+    logEl.textContent = ''
+  }
+})
 
 /**
  * Day 1 REST producer:
